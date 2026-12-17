@@ -1,1 +1,1 @@
-# tablero-ganacias
+# tablero-ganancias
