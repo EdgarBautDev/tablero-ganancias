@@ -26,10 +26,11 @@
     // Odometro mas reciente de los registros diarios, si existe.
     function kmActual() {
         try {
-            var dias = JSON.parse(localStorage.getItem('ganancias') || '{}');
-            var fechas = Object.keys(dias).sort();
-            for (var i = fechas.length - 1; i >= 0; i--) {
-                if (dias[fechas[i]].kmFinal > 0) return dias[fechas[i]].kmFinal;
+            var dias = JSON.parse(localStorage.getItem('ganancias') || '[]');
+            if (!Array.isArray(dias)) return 0;
+            dias = dias.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+            for (var i = 0; i < dias.length; i++) {
+                if (dias[i].kmFinal > 0) return dias[i].kmFinal;
             }
         } catch (e) { /* sin datos */ }
         return 0;
