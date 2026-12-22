@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=15">
+    <link rel="stylesheet" href="styles.css?v=16">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#06130c">
 </head>
@@ -54,6 +54,13 @@
             </div>
 
             <div class="form-section">
+                
+                <div class="form-row" id="filaRappi">
+                    <div class="input-field">
+                        <label for="rappi"><span class="app-badge badge-rappi">R</span>Rappi</label>
+                        <input type="number" id="rappi" name="rappi" placeholder="0" inputmode="decimal" min="0" step="0.01">
+                    </div>
+                </div>
                 <h3>Tiempo y Kilometraje</h3>
                 <div class="form-row">
                     <div class="input-field">
@@ -133,11 +140,15 @@
         <button type="button" id="navMantenimiento" class="nav-item">
             <span class="nav-icono">⚙</span><span>Mantenimiento</span>
         </button>
+        <button type="button" id="navAjustes" class="nav-item">
+            <span class="nav-icono">☰</span><span>Ajustes</span>
+        </button>
     </nav>
 
-    <script src="script.js?v=15"></script>
-    <script src="respaldo.js?v=15"></script>
-    <script src="mantenimiento.js?v=15"></script>
+    <script src="script.js?v=16"></script>
+    <script src="respaldo.js?v=16"></script>
+    <script src="mantenimiento.js?v=16"></script>
+    <script src="ajustes.js?v=16"></script>
 </body>
 </html>
 
