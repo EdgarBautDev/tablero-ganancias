@@ -13,6 +13,12 @@ function fechaLocal(fecha) {
 
 
 const today = fechaLocal(new Date());
+const fechaEncabezado = document.getElementById('fechaHoy');
+if (fechaEncabezado) {
+    const texto = new Date().toLocaleDateString('es-MX',
+        { weekday: 'long', day: 'numeric', month: 'long' });
+    fechaEncabezado.textContent = 'Hoy, ' + texto;
+}
 document.getElementById('date').value = today;
 
 document.getElementById('date').addEventListener('change', () => {
@@ -227,35 +233,18 @@ function updateSummary(data) {
     const isPositive = data.gananciaNeta >= 0;
     const netaClass = isPositive ? 'text-positive' : 'text-negative';
 
+    const horas = Math.floor(data.tiempoHoras);
+    const minutos = Math.round((data.tiempoHoras - horas) * 60);
     resumenDiarioList.innerHTML = `
         <div class="hero-card-content">
-            <span class="hero-label">Ganancia Neta del Día</span>
+            <span class="hero-label">Ganancia neta del día</span>
             <span class="hero-number ${netaClass}">$${data.gananciaNeta.toFixed(2)}</span>
-        </div>
-        <div class="metrics-grid">
-            <div class="metric-item">
-                <span class="m-label">Ingresos Totales</span>
-                <span class="m-val">$${data.ingresosTotales.toFixed(2)}</span>
-            </div>
-            <div class="metric-item">
-                <span class="m-label">Gastos del Día</span>
-                <span class="m-val">$${data.gastosDia.toFixed(2)}</span>
-            </div>
-            <div class="metric-item">
-                <span class="m-label">Distancia (Km)</span>
-                <span class="m-val">${data.distanciaKm.toFixed(2)}</span>
-            </div>
-            <div class="metric-item">
-                <span class="m-label">Tiempo (Horas)</span>
-                <span class="m-val">${data.tiempoHoras.toFixed(2)}</span>
-            </div>
-            <div class="metric-item">
-                <span class="m-label">Ganancia Por Hora</span>
-                <span class="m-val">${typeof data.gananciaPorHora === 'number' ? '$' + gpHoraStr : gpHoraStr}</span>
-            </div>
-            <div class="metric-item">
-                <span class="m-label">Ganancia Por Km</span>
-                <span class="m-val">${typeof data.gananciaPorKm === 'number' ? '$' + gpKmStr : gpKmStr}</span>
+            <span class="hero-sub">Ingresos $${data.ingresosTotales.toFixed(2)} · Gastos $${data.gastosDia.toFixed(2)}</span>
+            <div class="hero-metrics">
+                <div><span class="hm-val">${horas} h ${String(minutos).padStart(2, '0')} min</span><span class="hm-label">Tiempo</span></div>
+                <div><span class="hm-val">${typeof data.gananciaPorHora === 'number' ? '$' + gpHoraStr : gpHoraStr}</span><span class="hm-label">Por hora</span></div>
+                <div><span class="hm-val">${data.distanciaKm.toFixed(0)} km</span><span class="hm-label">Distancia</span></div>
+                <div><span class="hm-val">${typeof data.gananciaPorKm === 'number' ? '$' + gpKmStr : gpKmStr}</span><span class="hm-label">Por km</span></div>
             </div>
         </div>
     `;
@@ -296,6 +285,7 @@ function calculateMensualData() {
         gananciaNetaMes,
         gananciaPorHoraMes,
         gananciaPorKmMes,
+        diasRegistrados: mesRegistros.length,
         hasRegistros: mesRegistros.length > 0
     };
 }
@@ -317,7 +307,7 @@ function updateMensualSummary() {
 
     resumenMensualList.innerHTML = `
         <div class="hero-card-content">
-            <span class="hero-label">Ganancia Neta del Mes (${data.nombreMes})</span>
+            <span class="hero-label">Ganancia neta del mes · ${data.nombreMes}</span>
             <span class="hero-number ${netaClass}">$${data.gananciaNetaMes.toFixed(2)}</span>
         </div>
         <div class="metrics-grid">
@@ -352,6 +342,10 @@ function updateMensualSummary() {
             <div class="metric-item">
                 <span class="m-label">Ganancia Neta / Hora</span>
                 <span class="m-val">${typeof data.gananciaPorHoraMes === 'number' ? '$' + gpHoraStr : gpHoraStr}</span>
+            </div>
+            <div class="metric-item">
+                <span class="m-label">Días registrados</span>
+                <span class="m-val">${data.diasRegistrados}</span>
             </div>
             <div class="metric-item">
                 <span class="m-label">Ganancia Neta / Km</span>
