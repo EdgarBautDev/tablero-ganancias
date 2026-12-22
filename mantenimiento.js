@@ -15,6 +15,11 @@
     }
     function guardar(lista) { localStorage.setItem(CLAVE, JSON.stringify(lista)); }
     function dinero(n) { return '$' + Number(n || 0).toFixed(2); }
+    function escapar(texto) {
+        return String(texto).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
     function fechaHoy() {
         var h = new Date();
         return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') +
@@ -103,6 +108,7 @@
         evento.target.reset();
         document.getElementById('mantFecha').value = fechaHoy();
         pintar();
+        if (typeof updateMensualSummary === 'function') updateMensualSummary();
         alert('Mantenimiento guardado.');
     }
 
@@ -110,6 +116,7 @@
         if (!confirm('¿Borrar este mantenimiento?')) return;
         guardar(leer().filter(function (r) { return r.id !== id; }));
         pintar();
+        if (typeof updateMensualSummary === 'function') updateMensualSummary();
     }
 
     function pintar() {
@@ -166,12 +173,12 @@
             }
             return '<div class="card historial-card">' +
                 '<div class="historial-header"><div>' +
-                '<span class="historial-date">' + r.tipo + '</span>' +
+                '<span class="historial-date">' + escapar(r.tipo) + '</span>' +
                 '<span class="historial-sub">' + r.fecha.split('-').reverse().join('/') +
                 ' · ' + r.km.toLocaleString('es-MX') + ' km' +
-                (r.taller ? ' · ' + r.taller : '') + '</span></div>' +
+                (r.taller ? ' · ' + escapar(r.taller) : '') + '</span></div>' +
                 '<span class="historial-neta">' + dinero(r.costo) + '</span></div>' +
-                (r.notas ? '<p class="respaldo-nota">' + r.notas + '</p>' : '') +
+                (r.notas ? '<p class="respaldo-nota">' + escapar(r.notas) + '</p>' : '') +
                 '<div class="historial-metrics">' + rendimiento + aviso +
                 '<button type="button" class="btn-borrar-mant" data-id="' + r.id +
                 '">Borrar</button></div></div>';
@@ -182,23 +189,8 @@
         });
     }
 
-    function mostrar(mantenimiento) {
-        var contenedor = document.querySelector('.app-container');
-        Array.prototype.forEach.call(contenedor.children, function (hijo) {
-            if (hijo.id === 'vistaMantenimiento') {
-                hijo.style.display = mantenimiento ? '' : 'none';
-            } else if (hijo.tagName !== 'HEADER') {
-                hijo.style.display = mantenimiento ? 'none' : '';
-            }
-        });
-        document.getElementById('navInicio').classList.toggle('nav-activa', !mantenimiento);
-        document.getElementById('navMantenimiento').classList.toggle('nav-activa', mantenimiento);
-        if (mantenimiento) pintar();
-        window.scrollTo(0, 0);
-    }
 
     document.addEventListener('DOMContentLoaded', function () {
         crearVista();
-        window.mostrarMantenimiento = mostrar;
     });
 })();
