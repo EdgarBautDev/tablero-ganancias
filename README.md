@@ -11,8 +11,13 @@ En vivo: https://edgarbautdev.github.io/tablero-ganancias/
 
 - `index.html` — estructura de la pagina.
 - `styles.css` — todos los estilos (una sola fuente, sin estilos en linea).
-- `script.js` — logica principal: guardar, resumir, historial, grafica.
-- `respaldo.js` — exportar/importar datos en JSON.
+- `js/storage.js` — unica fuente para leer/escribir datos
+  (ganancias, mantenimientos, configuracion).
+- `js/calculos.js` — formulas puras compartidas por toda la app.
+- `js/views/inicio.js` — formulario diario, resumenes, grafica, historial.
+- `js/views/mantenimiento.js` — pestana de mantenimientos (km y tiempo).
+- `js/views/ajustes.js` — pestana de ajustes y barra inferior.
+- `js/views/respaldo.js` — exportar/importar datos en JSON.
 - `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png` — PWA.
 
 ## Buenas practicas del proyecto
@@ -25,5 +30,5 @@ En vivo: https://edgarbautdev.github.io/tablero-ganancias/
   cache sin conexion; al cambiarlo, subir el nombre de la cache.
 - Antes de publicar, verificar con los numeros de prueba: ingresos
   400+400+400+400, 4 h 20 min, km 12,000 a 13,000, gastos
-  300+300+300 = ganancia neta $700, $161.54/hora, $0.70/km,
+  450+450 = ganancia neta $700, $161.54/hora, $0.70/km,
   $331 del mes tras el plan de datos de $369.
