@@ -237,7 +237,7 @@ function updateForm(data) {
     form.ingresoFijo.value = data.ingresoFijo;
     form.uber.value = data.uber;
     form.didi.value = data.didi;
-    form.rappi.value = data.rappi || 0;
+    form.rappi.value = data.rappi;
     form.propinas.value = data.propinas;
     form.horas.value = data.horas;
     form.minutos.value = data.minutos;
