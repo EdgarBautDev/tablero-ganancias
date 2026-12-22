@@ -1,5 +1,6 @@
 const PLAN_DATOS = 369;
-const today = new Date().toISOString().split('T')[0];
+const ahora = new Date();
+const today = ahora.getFullYear() + '-' + String(ahora.getMonth() + 1).padStart(2, '0') + '-' + String(ahora.getDate()).padStart(2, '0');
 document.getElementById('date').value = today;
 
 document.getElementById('date').addEventListener('change', () => {
