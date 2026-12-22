@@ -161,3 +161,21 @@ button {
     -webkit-backdrop-filter: blur(var(--blur));
 }
 .respaldo-nota { font-size: 14px; color: var(--muted); }
+
+/* Insignias de apps en las etiquetas */
+.app-badge {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-right: 7px;
+    vertical-align: -4px;
+    color: #ffffff;
+}
+.badge-uber { background: #000000; border: 1px solid rgba(255,255,255,.35); }
+.badge-didi { background: #ff7a1a; }
+.badge-fijo { background: var(--accent-2); }
+.badge-propinas { background: #f5b301; color: #3a2a00; }
