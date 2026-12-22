@@ -82,8 +82,10 @@
         // Formato nuevo: { registros: [...], mantenimientos: [...] }.
         // Formato anterior: solo la lista de registros.
         var mantenimientos = [];
+        var configuracion = null;
         if (datos && !Array.isArray(datos) && Array.isArray(datos.registros)) {
             mantenimientos = Array.isArray(datos.mantenimientos) ? datos.mantenimientos : [];
+            configuracion = datos.configuracion || null;
             datos = datos.registros;
         }
         if (!Array.isArray(datos)) {
@@ -102,7 +104,11 @@
             fechasVistas[registro.date] = true;
             registros.push(registro);
         }
-        return { registros: registros, mantenimientos: mantenimientos };
+        return {
+                registros: registros,
+                mantenimientos: mantenimientos,
+                configuracion: JSON.parse(localStorage.getItem('configuracion') || 'null')
+            };
     }
 
     // Mezcla los registros importados con los actuales, por fecha.
@@ -142,7 +148,11 @@
             return;
         }
         var contenido = JSON.stringify(
-            { registros: registros, mantenimientos: mantenimientos }, null, 2);
+            {
+                registros: registros,
+                mantenimientos: mantenimientos,
+                configuracion: JSON.parse(localStorage.getItem('configuracion') || 'null')
+            }, null, 2);
         var archivo = new Blob([contenido], { type: 'application/json' });
         var enlace = document.createElement('a');
         enlace.href = URL.createObjectURL(archivo);
@@ -195,6 +205,9 @@
                 mantImportados.forEach(function (m) { porId[m.id] = m; });
                 localStorage.setItem('mantenimientos',
                     JSON.stringify(Object.keys(porId).map(function (k) { return porId[k]; })));
+            }
+            if (resultado.configuracion) {
+                localStorage.setItem('configuracion', JSON.stringify(resultado.configuracion));
             }
             refrescarPantalla();
             alert('Listo: quedaron ' + mezcla.registros.length + ' registro(s) en total.');
