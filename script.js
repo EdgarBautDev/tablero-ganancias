@@ -1,4 +1,10 @@
-const PLAN_DATOS = 369;
+// Gasto fijo mensual configurable en Ajustes (antes fijo en 369).
+function planDatos() {
+    try {
+        const cfg = JSON.parse(localStorage.getItem('configuracion') || '{}');
+        return typeof cfg.planDatos === 'number' ? cfg.planDatos : 369;
+    } catch (e) { return 369; }
+}
 
 // Fecha en hora local con formato YYYY-MM-DD (nunca UTC: de noche
 // toISOString() puede marcar el dia siguiente en Mexico).
@@ -41,6 +47,7 @@ function loadDayData() {
             ingresoFijo: 0,
             uber: 0,
             didi: 0,
+            rappi: 0,
             propinas: 0,
             horas: 0,
             minutos: 0,
@@ -71,7 +78,7 @@ function saveData() {
     const kmInicial = parseFloat(form.kmInicial.value) || 0;
     const kmFinal = parseFloat(form.kmFinal.value) || 0;
 
-    const camposNumericos = [form.ingresoFijo, form.uber, form.didi, form.propinas,
+    const camposNumericos = [form.ingresoFijo, form.uber, form.didi, form.rappi, form.propinas,
         form.horas, form.minutos, form.kmInicial, form.kmFinal,
         form.gastosGasolina, form.gastosMantenimiento, form.gastosOtros];
     if (camposNumericos.some(campo => (parseFloat(campo.value) || 0) < 0)) {
@@ -94,6 +101,7 @@ function saveData() {
         ingresoFijo: parseFloat(form.ingresoFijo.value) || 0,
         uber: parseFloat(form.uber.value) || 0,
         didi: parseFloat(form.didi.value) || 0,
+        rappi: parseFloat(form.rappi.value) || 0,
         propinas: parseFloat(form.propinas.value) || 0,
         horas: horas,
         minutos: minutos,
@@ -106,7 +114,7 @@ function saveData() {
 
     const distanciaKm = data.kmFinal - data.kmInicial;
     const tiempoHoras = data.horas + (data.minutos / 60);
-    const ingresosTotales = data.ingresoFijo + data.uber + data.didi + data.propinas;
+    const ingresosTotales = data.ingresoFijo + data.uber + data.didi + (data.rappi || 0) + data.propinas;
     const gastosDia = data.gastosGasolina + data.gastosMantenimiento + data.gastosOtros;
     const gananciaNeta = ingresosTotales - gastosDia;
     const gananciaPorHora = tiempoHoras === 0 ? '-' : (gananciaNeta / tiempoHoras);
@@ -203,6 +211,7 @@ function clearData() {
         ingresoFijo: 0,
         uber: 0,
         didi: 0,
+            rappi: 0,
         propinas: 0,
         horas: 0,
         minutos: 0,
@@ -229,6 +238,7 @@ function updateForm(data) {
     form.ingresoFijo.value = data.ingresoFijo;
     form.uber.value = data.uber;
     form.didi.value = data.didi;
+    form.rappi.value = data.rappi || 0;
     form.propinas.value = data.propinas;
     form.horas.value = data.horas;
     form.minutos.value = data.minutos;
@@ -298,7 +308,7 @@ function calculateMensualData() {
     const totalDistancia = mesRegistros.reduce((acc, r) => acc + r.distanciaKm, 0);
     const totalTiempo = mesRegistros.reduce((acc, r) => acc + r.tiempoHoras, 0);
     const gananciaMes = mesRegistros.reduce((acc, r) => acc + r.gananciaNeta, 0);
-    const gananciaNetaMes = gananciaMes - PLAN_DATOS;
+    const gananciaNetaMes = gananciaMes - planDatos();
     const gananciaPorHoraMes = totalTiempo === 0 ? '-' : (gananciaNetaMes / totalTiempo);
     const gananciaPorKmMes = totalDistancia === 0 ? '-' : (gananciaNetaMes / totalDistancia);
 
@@ -322,7 +332,7 @@ function updateMensualSummary() {
     const resumenMensualList = document.getElementById('resumenMensual');
 
     if (!data.hasRegistros) {
-        resumenMensualList.innerHTML = `<div class="empty-state">No hay registros para este mes. (Plan Datos: $${PLAN_DATOS.toFixed(2)})</div>`;
+        resumenMensualList.innerHTML = `<div class="empty-state">No hay registros para este mes. (Plan Datos: $${planDatos().toFixed(2)})</div>`;
         return;
     }
 
@@ -352,7 +362,7 @@ function updateMensualSummary() {
             </div>
             <div class="metric-item">
                 <span class="m-label">Plan de Datos</span>
-                <span class="m-val">-$${PLAN_DATOS.toFixed(2)}</span>
+                <span class="m-val">-$${planDatos().toFixed(2)}</span>
             </div>
             <div class="metric-item">
                 <span class="m-label">Distancia Total</span>
