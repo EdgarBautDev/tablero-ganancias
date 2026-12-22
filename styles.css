@@ -94,3 +94,19 @@ li {
     word-break: break-word;
 }
 
+
+/* Formulario compacto: dos campos lado a lado */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.form-row.single-col {
+    grid-template-columns: 1fr;
+}
+.input-field {
+    min-width: 0;
+}
+.input-field input {
+    width: 100%;
+}
