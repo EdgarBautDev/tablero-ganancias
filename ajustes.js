@@ -106,6 +106,23 @@
         window.scrollTo(0, 0);
     }
 
+    // Tras importar un respaldo, refresca interruptores y visibilidad.
+    window.aplicarConfiguracionImportada = function () {
+        var cfg = leerConfig();
+        var poner = function (id, valor) {
+            var el = document.getElementById(id);
+            if (el) el.checked = valor;
+        };
+        poner('cfgUber', cfg.apps.uber);
+        poner('cfgDidi', cfg.apps.didi);
+        poner('cfgRappi', cfg.apps.rappi);
+        poner('cfgIngresoFijo', cfg.ingresoFijo);
+        poner('cfgPropinas', cfg.propinas);
+        var plan = document.getElementById('cfgPlanDatos');
+        if (plan) plan.value = cfg.planDatos;
+        aplicar(cfg);
+    };
+
     document.addEventListener('DOMContentLoaded', function () {
         crearVista();
         document.getElementById('navInicio').addEventListener('click', function () { mostrar('inicio'); });
