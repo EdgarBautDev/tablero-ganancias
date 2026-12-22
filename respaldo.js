@@ -177,7 +177,7 @@
 
     function crearBotones() {
         var historial = document.getElementById('historial');
-        if (!formulario || document.getElementById('respaldoDatos')) return;
+        if (!historial || document.getElementById('respaldoDatos')) return;
 
         var seccion = document.createElement('div');
         seccion.id = 'respaldoDatos';
