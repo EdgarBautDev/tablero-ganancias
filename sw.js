@@ -1,13 +1,13 @@
-const CACHE_NAME = 'ganancias-v20';
+const CACHE_NAME = 'ganancias-v21';
 const ASSETS_TO_CACHE = [
     'index.html',
-    'styles.css?v=20',
-    'js/storage.js?v=20',
-    'js/calculos.js?v=20',
-    'js/views/inicio.js?v=20',
-    'js/views/respaldo.js?v=20',
-    'js/views/mantenimiento.js?v=20',
-    'js/views/ajustes.js?v=20',
+    'styles.css?v=21',
+    'js/storage.js?v=21',
+    'js/calculos.js?v=21',
+    'js/views/inicio.js?v=21',
+    'js/views/respaldo.js?v=21',
+    'js/views/mantenimiento.js?v=21',
+    'js/views/ajustes.js?v=21',
     'icon-192.png',
     'icon-512.png'
 ];
