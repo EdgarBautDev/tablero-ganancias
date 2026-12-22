@@ -10,6 +10,12 @@
     <link rel="stylesheet" href="styles.css?v=4">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#0f1115">
+    <style>
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .form-row.single-col { grid-template-columns: 1fr; }
+        .input-field { min-width: 0; }
+        .input-field input { width: 100%; }
+    </style>
 </head>
 <body>
     <div class="app-container">
