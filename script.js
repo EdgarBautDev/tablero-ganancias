@@ -50,7 +50,10 @@ function loadDayData() {
             gastosMantenimiento: 0,
             gastosOtros: 0
         });
-        document.getElementById('resumenDiario').innerHTML = '<div class="empty-state">No hay datos para esta fecha.</div>';
+        updateSummary({
+            gananciaNeta: 0, ingresosTotales: 0, gastosDia: 0,
+            distanciaKm: 0, tiempoHoras: 0, gananciaPorHora: '-', gananciaPorKm: '-'
+        });
     }
 }
 
@@ -210,7 +213,10 @@ function clearData() {
         gastosOtros: 0
     });
 
-    document.getElementById('resumenDiario').innerHTML = '<div class="empty-state">No hay datos para esta fecha.</div>';
+    updateSummary({
+            gananciaNeta: 0, ingresosTotales: 0, gastosDia: 0,
+            distanciaKm: 0, tiempoHoras: 0, gananciaPorHora: '-', gananciaPorKm: '-'
+        });
     loadHistory();
     updateMensualSummary();
     renderGraficaBarras();
