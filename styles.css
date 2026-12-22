@@ -1,0 +1,96 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #121212;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    margin: 0;
+}
+
+h1, h2 {
+    width: 100%;
+    max-width: 480px;
+    margin: 20px auto 10px auto;
+    font-size: 22px;
+}
+
+form {
+    background-color: #222222;
+    width: 100%;
+    max-width: 480px;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 0 auto;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    margin-top: 10px;
+    margin-bottom: 4px;
+    color: #cccccc;
+}
+
+input {
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    background-color: #333333;
+    color: #ffffff;
+}
+
+button {
+    width: 100%;
+    margin: 10px 0;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button[onclick="saveData()"] {
+    background-color: #0d6efd;
+    color: #ffffff;
+}
+
+button[onclick="saveData()"]:hover {
+    background-color: #0b5cf1;
+}
+
+button[onclick="clearData()"] {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+button[onclick="clearData()"]:hover {
+    background-color: #bb2d3b;
+}
+
+ul {
+    background-color: #222222;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto 20px auto;
+    padding: 16px 16px 16px 32px;
+    border-radius: 12px;
+    list-style-type: disc;
+}
+
+li {
+    margin-bottom: 8px;
+    font-size: 15px;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
