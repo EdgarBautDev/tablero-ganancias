@@ -80,7 +80,7 @@ function saveData() {
 
     const camposNumericos = [form.ingresoFijo, form.uber, form.didi, form.rappi, form.propinas,
         form.horas, form.minutos, form.kmInicial, form.kmFinal,
-        form.gastosGasolina, form.gastosMantenimiento, form.gastosOtros];
+        form.gastosGasolina, form.gastosOtros];
     if (camposNumericos.some(campo => (parseFloat(campo.value) || 0) < 0)) {
         alert('Ningun campo puede ser negativo.');
         return;
@@ -108,14 +108,13 @@ function saveData() {
         kmInicial: kmInicial,
         kmFinal: kmFinal,
         gastosGasolina: parseFloat(form.gastosGasolina.value) || 0,
-        gastosMantenimiento: parseFloat(form.gastosMantenimiento.value) || 0,
         gastosOtros: parseFloat(form.gastosOtros.value) || 0
     };
 
     const distanciaKm = data.kmFinal - data.kmInicial;
     const tiempoHoras = data.horas + (data.minutos / 60);
     const ingresosTotales = data.ingresoFijo + data.uber + data.didi + (data.rappi || 0) + data.propinas;
-    const gastosDia = data.gastosGasolina + data.gastosMantenimiento + data.gastosOtros;
+    const gastosDia = data.gastosGasolina + data.gastosOtros;
     const gananciaNeta = ingresosTotales - gastosDia;
     const gananciaPorHora = tiempoHoras === 0 ? '-' : (gananciaNeta / tiempoHoras);
     const gananciaPorKm = distanciaKm === 0 ? '-' : (gananciaNeta / distanciaKm);
@@ -245,7 +244,6 @@ function updateForm(data) {
     form.kmInicial.value = data.kmInicial;
     form.kmFinal.value = data.kmFinal;
     form.gastosGasolina.value = data.gastosGasolina;
-    form.gastosMantenimiento.value = data.gastosMantenimiento;
     form.gastosOtros.value = data.gastosOtros;
 }
 
@@ -308,7 +306,20 @@ function calculateMensualData() {
     const totalDistancia = mesRegistros.reduce((acc, r) => acc + r.distanciaKm, 0);
     const totalTiempo = mesRegistros.reduce((acc, r) => acc + r.tiempoHoras, 0);
     const gananciaMes = mesRegistros.reduce((acc, r) => acc + r.gananciaNeta, 0);
-    const gananciaNetaMes = gananciaMes - planDatos();
+    // Mantenimientos de la pestana: se descuentan una vez en el mes.
+    let totalMantenimiento = 0;
+    try {
+        const mantenimientos = JSON.parse(localStorage.getItem('mantenimientos') || '[]');
+        if (Array.isArray(mantenimientos)) {
+            totalMantenimiento = mantenimientos
+                .filter(m => {
+                    const d = new Date(m.fecha + 'T00:00:00');
+                    return d.getFullYear() === targetYear && d.getMonth() === targetMonth;
+                })
+                .reduce((acc, m) => acc + (Number(m.costo) || 0), 0);
+        }
+    } catch (e) { totalMantenimiento = 0; }
+    const gananciaNetaMes = gananciaMes - planDatos() - totalMantenimiento;
     const gananciaPorHoraMes = totalTiempo === 0 ? '-' : (gananciaNetaMes / totalTiempo);
     const gananciaPorKmMes = totalDistancia === 0 ? '-' : (gananciaNetaMes / totalDistancia);
 
@@ -320,6 +331,7 @@ function calculateMensualData() {
         totalDistancia,
         totalTiempo,
         gananciaMes,
+        totalMantenimiento,
         gananciaNetaMes,
         gananciaPorHoraMes,
         gananciaPorKmMes,
@@ -359,6 +371,10 @@ function updateMensualSummary() {
             <div class="metric-item">
                 <span class="m-label">Ganancia Bruta</span>
                 <span class="m-val">$${data.gananciaMes.toFixed(2)}</span>
+            </div>
+            <div class="metric-item">
+                <span class="m-label">Mantenimiento</span>
+                <span class="m-val">-$${data.totalMantenimiento.toFixed(2)}</span>
             </div>
             <div class="metric-item">
                 <span class="m-label">Plan de Datos</span>
