@@ -4,8 +4,8 @@
   "description": "Tablero de ganancias para repartidor en moto",
   "start_url": "index.html",
   "display": "standalone",
-  "background_color": "#121212",
-  "theme_color": "#121212",
+  "background_color": "#06130c",
+  "theme_color": "#06130c",
   "icons": [
     {
       "src": "icon-192.png",
