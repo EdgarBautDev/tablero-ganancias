@@ -176,7 +176,7 @@
     }
 
     function crearBotones() {
-        var formulario = document.getElementById('incomeForm');
+        var historial = document.getElementById('historial');
         if (!formulario || document.getElementById('respaldoDatos')) return;
 
         var seccion = document.createElement('div');
@@ -221,7 +221,7 @@
         nota.className = 'respaldo-nota';
         seccion.appendChild(nota);
 
-        formulario.insertAdjacentElement('afterend', seccion);
+        historial.insertAdjacentElement('afterend', seccion);
     }
 
     // Para poder probarlo fuera del navegador (y para que lo revises).
