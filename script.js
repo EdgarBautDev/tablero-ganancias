@@ -1,6 +1,23 @@
 const PLAN_DATOS = 369;
-const ahora = new Date();
-const today = ahora.getFullYear() + '-' + String(ahora.getMonth() + 1).padStart(2, '0') + '-' + String(ahora.getDate()).padStart(2, '0');
+
+// Fecha en hora local con formato YYYY-MM-DD (nunca UTC: de noche
+// toISOString() puede marcar el dia siguiente en Mexico).
+function fechaLocal(fecha) {
+    return fecha.getFullYear() + '-' + String(fecha.getMonth() + 1).padStart(2, '0') + '-' + String(fecha.getDate()).padStart(2, '0');
+}
+
+// Lee los registros guardados. Si el dato esta corrupto, devuelve []
+// en vez de tumbar toda la app.
+function leerRegistros() {
+    try {
+        const registros = JSON.parse(localStorage.getItem('ganancias'));
+        return Array.isArray(registros) ? registros : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+const today = fechaLocal(new Date());
 document.getElementById('date').value = today;
 
 document.getElementById('date').addEventListener('change', () => {
@@ -13,7 +30,7 @@ function loadDayData() {
     const selectedDate = form.date.value;
     if (!selectedDate) return;
 
-    const registros = JSON.parse(localStorage.getItem('ganancias')) || [];
+    const registros = leerRegistros();
     const registro = registros.find(r => r.date === selectedDate);
 
     if (registro) {
@@ -50,6 +67,14 @@ function saveData() {
     const minutos = parseInt(form.minutos.value) || 0;
     const kmInicial = parseFloat(form.kmInicial.value) || 0;
     const kmFinal = parseFloat(form.kmFinal.value) || 0;
+
+    const camposNumericos = [form.ingresoFijo, form.uber, form.didi, form.propinas,
+        form.horas, form.minutos, form.kmInicial, form.kmFinal,
+        form.gastosGasolina, form.gastosMantenimiento, form.gastosOtros];
+    if (camposNumericos.some(campo => (parseFloat(campo.value) || 0) < 0)) {
+        alert('Ningun campo puede ser negativo.');
+        return;
+    }
 
     if (minutos < 0 || minutos > 59) {
         alert('Los minutos deben estar entre 0 y 59.');
@@ -95,7 +120,7 @@ function saveData() {
         gananciaPorKm
     };
 
-    let registros = JSON.parse(localStorage.getItem('ganancias')) || [];
+    let registros = leerRegistros();
     const index = registros.findIndex(r => r.date === date);
     if (index !== -1) {
         registros[index] = registroCompleto;
@@ -112,7 +137,7 @@ function saveData() {
 
 
 function loadHistory() {
-    const registros = JSON.parse(localStorage.getItem('ganancias')) || [];
+    const registros = leerRegistros();
     const historialList = document.getElementById('historial');
     historialList.innerHTML = '';
 
@@ -121,7 +146,7 @@ function loadHistory() {
         return;
     }
 
-    registros.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(registro => {
+    registros.sort((a, b) => b.date.localeCompare(a.date)).forEach(registro => {
         const item = document.createElement('div');
         item.className = 'card historial-card';
         const gpHoraStr = typeof registro.gananciaPorHora === 'number' ? registro.gananciaPorHora.toFixed(2) : registro.gananciaPorHora;
@@ -158,7 +183,10 @@ function clearData() {
     const selectedDate = form.date.value;
 
     if (selectedDate) {
-        let registros = JSON.parse(localStorage.getItem('ganancias')) || [];
+        if (!confirm('¿Borrar el registro del ' + selectedDate + '? Esta accion no se puede deshacer.')) {
+            return;
+        }
+        let registros = leerRegistros();
         registros = registros.filter(r => r.date !== selectedDate);
         localStorage.setItem('ganancias', JSON.stringify(registros));
     }
@@ -246,7 +274,7 @@ function updateSummary(data) {
 }
 
 function calculateMensualData() {
-    const registros = JSON.parse(localStorage.getItem('ganancias')) || [];
+    const registros = leerRegistros();
     const formDate = document.getElementById('date').value;
     const refDate = formDate ? new Date(formDate + 'T00:00:00') : new Date();
     const targetYear = refDate.getFullYear();
@@ -266,7 +294,9 @@ function calculateMensualData() {
     const gananciaPorHoraMes = totalTiempo === 0 ? '-' : (gananciaNetaMes / totalTiempo);
     const gananciaPorKmMes = totalDistancia === 0 ? '-' : (gananciaNetaMes / totalDistancia);
 
+    const nombreMes = refDate.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
     return {
+        nombreMes,
         totalIngresos,
         totalGastos,
         totalDistancia,
@@ -296,7 +326,7 @@ function updateMensualSummary() {
 
     resumenMensualList.innerHTML = `
         <div class="hero-card-content">
-            <span class="hero-label">Ganancia Neta del Mes</span>
+            <span class="hero-label">Ganancia Neta del Mes (${data.nombreMes})</span>
             <span class="hero-number ${netaClass}">$${data.gananciaNetaMes.toFixed(2)}</span>
         </div>
         <div class="metrics-grid">
@@ -339,7 +369,7 @@ function updateMensualSummary() {
 function renderGraficaBarras() {
     const container = document.getElementById('graficaBarras');
     if (!container) return;
-    const registros = JSON.parse(localStorage.getItem('ganancias')) || [];
+    const registros = leerRegistros();
 
     const formDate = document.getElementById('date').value;
     const baseDate = formDate ? new Date(formDate + 'T00:00:00') : new Date();
@@ -348,7 +378,7 @@ function renderGraficaBarras() {
     for (let i = 6; i >= 0; i--) {
         const d = new Date(baseDate);
         d.setDate(baseDate.getDate() - i);
-        const dateStr = d.toISOString().split('T')[0];
+        const dateStr = fechaLocal(d);
         
         const reg = registros.find(r => r.date === dateStr);
         const ganancia = reg ? reg.gananciaNeta : 0;
