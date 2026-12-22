@@ -17,7 +17,7 @@
 
     var CLAVE = 'ganancias';
     var CAMPOS_BASE = [
-        'ingresoFijo', 'uber', 'didi', 'propinas',
+        'ingresoFijo', 'uber', 'didi', 'rappi', 'propinas',
         'horas', 'minutos', 'kmInicial', 'kmFinal',
         'gastosGasolina', 'gastosMantenimiento', 'gastosOtros'
     ];
@@ -62,8 +62,8 @@
 
         datos.distanciaKm = datos.kmFinal - datos.kmInicial;
         datos.tiempoHoras = datos.horas + (datos.minutos / 60);
-        datos.ingresosTotales = datos.ingresoFijo + datos.uber + datos.didi + datos.propinas;
-        datos.gastosDia = datos.gastosGasolina + datos.gastosMantenimiento + datos.gastosOtros;
+        datos.ingresosTotales = datos.ingresoFijo + datos.uber + datos.didi + datos.rappi + datos.propinas;
+        datos.gastosDia = datos.gastosGasolina + datos.gastosOtros;
         datos.gananciaNeta = datos.ingresosTotales - datos.gastosDia;
         datos.gananciaPorHora = datos.tiempoHoras === 0 ? '-' : datos.gananciaNeta / datos.tiempoHoras;
         datos.gananciaPorKm = datos.distanciaKm === 0 ? '-' : datos.gananciaNeta / datos.distanciaKm;
@@ -105,10 +105,10 @@
             registros.push(registro);
         }
         return {
-                registros: registros,
-                mantenimientos: mantenimientos,
-                configuracion: JSON.parse(localStorage.getItem('configuracion') || 'null')
-            };
+            registros: registros,
+            mantenimientos: mantenimientos,
+            configuracion: configuracion
+        };
     }
 
     // Mezcla los registros importados con los actuales, por fecha.
@@ -147,11 +147,15 @@
             alert('Todavía no hay registros guardados para exportar.');
             return;
         }
+        var configuracion = null;
+        try {
+            configuracion = JSON.parse(localStorage.getItem('configuracion') || 'null');
+        } catch (e) { configuracion = null; }
         var contenido = JSON.stringify(
             {
                 registros: registros,
                 mantenimientos: mantenimientos,
-                configuracion: JSON.parse(localStorage.getItem('configuracion') || 'null')
+                configuracion: configuracion
             }, null, 2);
         var archivo = new Blob([contenido], { type: 'application/json' });
         var enlace = document.createElement('a');
@@ -208,6 +212,10 @@
             }
             if (resultado.configuracion) {
                 localStorage.setItem('configuracion', JSON.stringify(resultado.configuracion));
+                if (typeof window !== 'undefined' &&
+                    typeof window.aplicarConfiguracionImportada === 'function') {
+                    window.aplicarConfiguracionImportada();
+                }
             }
             refrescarPantalla();
             alert('Listo: quedaron ' + mezcla.registros.length + ' registro(s) en total.');
