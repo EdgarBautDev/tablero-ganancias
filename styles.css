@@ -211,3 +211,39 @@ button {
     outline-offset: 1px;
 }
 .input-field input:focus, .form-group-date input:focus { outline: none; }
+
+/* Barra inferior de navegacion */
+body { padding-bottom: 96px; }
+.bottom-nav {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: 14px; width: min(448px, calc(100% - 32px));
+    display: flex; gap: 6px; padding: 8px;
+    background: rgba(10, 26, 17, .72);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--glass-shadow), 0 12px 32px rgba(0,0,0,.45);
+    z-index: 50;
+}
+.nav-item {
+    flex: 1; margin: 0; padding: 9px 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    background: none; border-radius: 999px;
+    font-size: 12px; font-weight: 650; color: var(--muted);
+}
+.nav-icono { font-size: 19px; line-height: 1; }
+.nav-activa {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #04140a;
+}
+select {
+    width: 100%; background: none; border: none; color: var(--ink);
+    font-size: 17px; font-weight: 600; padding: 2px 0; font-family: inherit;
+}
+select option { color: #111111; }
+.btn-borrar-mant {
+    width: auto; margin: 0; padding: 4px 12px; font-size: 13px;
+    background: var(--field); border: 1px solid var(--line);
+    color: var(--danger); border-radius: 999px;
+}
