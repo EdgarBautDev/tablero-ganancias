@@ -79,6 +79,13 @@
         } catch (e) {
             return { error: 'El archivo no es un JSON válido.' };
         }
+        // Formato nuevo: { registros: [...], mantenimientos: [...] }.
+        // Formato anterior: solo la lista de registros.
+        var mantenimientos = [];
+        if (datos && !Array.isArray(datos) && Array.isArray(datos.registros)) {
+            mantenimientos = Array.isArray(datos.mantenimientos) ? datos.mantenimientos : [];
+            datos = datos.registros;
+        }
         if (!Array.isArray(datos)) {
             return { error: 'El archivo no contiene una lista de registros.' };
         }
@@ -95,7 +102,7 @@
             fechasVistas[registro.date] = true;
             registros.push(registro);
         }
-        return { registros: registros };
+        return { registros: registros, mantenimientos: mantenimientos };
     }
 
     // Mezcla los registros importados con los actuales, por fecha.
@@ -125,11 +132,17 @@
 
     function exportarDatos() {
         var registros = leerRegistros();
-        if (registros.length === 0) {
+        var mantenimientos = [];
+        try {
+            mantenimientos = JSON.parse(localStorage.getItem('mantenimientos') || '[]');
+            if (!Array.isArray(mantenimientos)) mantenimientos = [];
+        } catch (e) { mantenimientos = []; }
+        if (registros.length === 0 && mantenimientos.length === 0) {
             alert('Todavía no hay registros guardados para exportar.');
             return;
         }
-        var contenido = JSON.stringify(registros, null, 2);
+        var contenido = JSON.stringify(
+            { registros: registros, mantenimientos: mantenimientos }, null, 2);
         var archivo = new Blob([contenido], { type: 'application/json' });
         var enlace = document.createElement('a');
         enlace.href = URL.createObjectURL(archivo);
@@ -156,16 +169,33 @@
                 alert(resultado.error);
                 return;
             }
-            if (resultado.registros.length === 0) {
+            if (resultado.registros.length === 0 &&
+                (!resultado.mantenimientos || resultado.mantenimientos.length === 0)) {
                 alert('El archivo no trae ningún registro.');
                 return;
             }
             var mezcla = mezclarRegistros(leerRegistros(), resultado.registros);
+            var mantImportados = resultado.mantenimientos || [];
             var aviso = 'Se van a importar ' + resultado.registros.length + ' registro(s): ' +
                 mezcla.nuevos + ' nuevo(s) y ' + mezcla.reemplazados +
-                ' que reemplaza(n) una fecha que ya existe. ¿Seguimos?';
+                ' que reemplaza(n) una fecha que ya existe' +
+                (mantImportados.length
+                    ? ', y ' + mantImportados.length + ' mantenimiento(s)' : '') +
+                '. ¿Seguimos?';
             if (!confirm(aviso)) return;
             localStorage.setItem(CLAVE, JSON.stringify(mezcla.registros));
+            if (mantImportados.length) {
+                var actuales = [];
+                try {
+                    actuales = JSON.parse(localStorage.getItem('mantenimientos') || '[]');
+                    if (!Array.isArray(actuales)) actuales = [];
+                } catch (e) { actuales = []; }
+                var porId = {};
+                actuales.forEach(function (m) { porId[m.id] = m; });
+                mantImportados.forEach(function (m) { porId[m.id] = m; });
+                localStorage.setItem('mantenimientos',
+                    JSON.stringify(Object.keys(porId).map(function (k) { return porId[k]; })));
+            }
             refrescarPantalla();
             alert('Listo: quedaron ' + mezcla.registros.length + ' registro(s) en total.');
         };
