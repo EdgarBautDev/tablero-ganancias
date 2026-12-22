@@ -1,9 +1,9 @@
-const CACHE_NAME = 'ganancias-v11';
+const CACHE_NAME = 'ganancias-v12';
 const ASSETS_TO_CACHE = [
     'index.html',
-    'styles.css?v=11',
-    'script.js?v=11',
-    'respaldo.js?v=11',
+    'styles.css?v=12',
+    'script.js?v=12',
+    'respaldo.js?v=12',
     'icon-192.png',
     'icon-512.png'
 ];
