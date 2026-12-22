@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ganancias-v3';
+const CACHE_NAME = 'ganancias-v4';
 const ASSETS_TO_CACHE = [
     'index.html',
     'styles.css',
@@ -31,10 +31,15 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+    // Red primero: las versiones nuevas llegan sin borrar datos.
+    // La cache solo se usa si no hay conexion.
     event.respondWith(
-        caches.match(event.request)
+        fetch(event.request)
             .then(response => {
-                return response || fetch(event.request);
+                const copia = response.clone();
+                caches.open(CACHE_NAME).then(cache => cache.put(event.request, copia));
+                return response;
             })
+            .catch(() => caches.match(event.request))
     );
 });
