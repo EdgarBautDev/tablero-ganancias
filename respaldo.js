@@ -33,7 +33,13 @@
     function esFechaValida(texto) {
         if (typeof texto !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
         var fecha = new Date(texto + 'T00:00:00');
-        return !isNaN(fecha.getTime());
+        if (isNaN(fecha.getTime())) return false;
+        // JS ajusta fechas imposibles (2026-02-31 pasa a marzo):
+        // comparar que el dia, mes y año coincidan con el texto.
+        var partes = texto.split('-');
+        return fecha.getFullYear() === Number(partes[0])
+            && fecha.getMonth() + 1 === Number(partes[1])
+            && fecha.getDate() === Number(partes[2]);
     }
 
     // Revisa un registro del archivo y lo deja completo, recalculando
@@ -48,7 +54,7 @@
             var campo = CAMPOS_BASE[i];
             var valor = registro[campo];
             if (valor === undefined || valor === null) valor = 0;
-            if (typeof valor !== 'number' || !isFinite(valor)) return null;
+            if (typeof valor !== 'number' || !isFinite(valor) || valor < 0) return null;
             datos[campo] = valor;
         }
         if (datos.minutos < 0 || datos.minutos > 59) return null;
@@ -175,25 +181,25 @@
 
         var seccion = document.createElement('div');
         seccion.id = 'respaldoDatos';
-        seccion.style.cssText = 'width:100%;max-width:480px;margin:16px auto 0 auto;';
+        seccion.className = 'respaldo-seccion';
 
         var titulo = document.createElement('h2');
         titulo.textContent = 'Respaldo de datos';
         seccion.appendChild(titulo);
 
         var fila = document.createElement('div');
-        fila.style.cssText = 'display:flex;gap:12px;';
+        fila.className = 'respaldo-fila';
 
         var botonExportar = document.createElement('button');
         botonExportar.type = 'button';
         botonExportar.textContent = 'Exportar mis datos';
-        botonExportar.style.cssText = 'flex:1;background-color:#198754;color:#ffffff;';
+        botonExportar.className = 'btn-exportar';
         botonExportar.addEventListener('click', exportarDatos);
 
         var botonImportar = document.createElement('button');
         botonImportar.type = 'button';
         botonImportar.textContent = 'Importar datos';
-        botonImportar.style.cssText = 'flex:1;background-color:#6c757d;color:#ffffff;';
+        botonImportar.className = 'btn-importar';
 
         var selector = document.createElement('input');
         selector.type = 'file';
@@ -212,7 +218,7 @@
 
         var nota = document.createElement('p');
         nota.textContent = 'Exporta de vez en cuando y guarda el archivo: es tu respaldo si cambias de celular o se borran los datos del navegador.';
-        nota.style.cssText = 'font-size:14px;color:#cccccc;';
+        nota.className = 'respaldo-nota';
         seccion.appendChild(nota);
 
         formulario.insertAdjacentElement('afterend', seccion);
