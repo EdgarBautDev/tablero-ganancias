@@ -199,7 +199,6 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         crearVista();
-        document.getElementById('navInicio').addEventListener('click', function () { mostrar(false); });
-        document.getElementById('navMantenimiento').addEventListener('click', function () { mostrar(true); });
+        window.mostrarMantenimiento = mostrar;
     });
 })();
