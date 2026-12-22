@@ -224,6 +224,8 @@ function clearData() {
 
 function updateForm(data) {
     const form = document.getElementById('incomeForm');
+    // Los ceros se muestran vacios para teclear sin borrar (placeholder 0).
+    data = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v === 0 ? '' : v]));
     form.ingresoFijo.value = data.ingresoFijo;
     form.uber.value = data.uber;
     form.didi.value = data.didi;
