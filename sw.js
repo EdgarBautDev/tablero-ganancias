@@ -1,9 +1,9 @@
-const CACHE_NAME = 'ganancias-v4';
+const CACHE_NAME = 'ganancias-v6';
 const ASSETS_TO_CACHE = [
     'index.html',
-    'styles.css',
-    'script.js',
-    'respaldo.js',
+    'styles.css?v=6',
+    'script.js?v=6',
+    'respaldo.js?v=6',
     'icon-192.png',
     'icon-512.png'
 ];
@@ -36,8 +36,10 @@ self.addEventListener('fetch', event => {
     event.respondWith(
         fetch(event.request)
             .then(response => {
-                const copia = response.clone();
-                caches.open(CACHE_NAME).then(cache => cache.put(event.request, copia));
+                if (event.request.method === 'GET' && response.ok) {
+                    const copia = response.clone();
+                    caches.open(CACHE_NAME).then(cache => cache.put(event.request, copia));
+                }
                 return response;
             })
             .catch(() => caches.match(event.request))
