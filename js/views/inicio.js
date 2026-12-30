@@ -1,8 +1,11 @@
 // Vista de Inicio: formulario diario, resumenes, grafica e historial.
 import {
-    leerGanancias, guardarGanancias, leerMantenimientos, planDatos
+    leerGanancias, guardarGanancias, leerMantenimientos,
+    leerCargasGasolina, kmActual, planDatos
 } from '../storage.js';
-import { calcularDia, totalMantenimientoMes } from '../calculos.js';
+import {
+    calcularDia, totalMantenimientoMes, totalGasolinaMes
+} from '../calculos.js';
 
 
 // Fecha en hora local con formato YYYY-MM-DD (nunca UTC: de noche
@@ -22,7 +25,45 @@ if (fechaEncabezado) {
 document.getElementById('date').value = today;
 
 document.getElementById('date').addEventListener('change', () => {
-    loadDayData();
+    // Aviso de proximo servicio en Inicio: solo cuando faltan 300 km o
+// menos (o ya vencio), segun el odometro mas reciente registrado.
+const UMBRAL_AVISO_KM = 300;
+function escaparTexto(texto) {
+    return String(texto).replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function renderAvisoServicio() {
+    const contenedor = document.getElementById('avisoServicio');
+    if (!contenedor) return;
+    const km = kmActual();
+    const avisos = [];
+    if (km > 0) {
+        // Solo el registro mas reciente de cada tipo manda.
+        const porTipo = {};
+        leerMantenimientos().slice()
+            .sort((a, b) => (a.fecha < b.fecha ? 1 : -1))
+            .forEach(m => { if (!porTipo[m.tipo]) porTipo[m.tipo] = m; });
+        Object.values(porTipo).forEach(m => {
+            if (m.proximoKm > 0) {
+                const faltan = (m.km + m.proximoKm) - km;
+                if (faltan <= UMBRAL_AVISO_KM) {
+                    avisos.push({ tipo: m.tipo, faltan });
+                }
+            }
+        });
+    }
+    contenedor.innerHTML = avisos.map(a =>
+        '<div class="card aviso-servicio' + (a.faltan <= 0 ? ' aviso-vencido' : '') + '">' +
+        (a.faltan <= 0
+            ? 'Toca servicio de <strong>' + escaparTexto(a.tipo) + '</strong>: venció por ' +
+              Math.abs(a.faltan).toLocaleString('es-MX') + ' km.'
+            : 'Próximo servicio de <strong>' + escaparTexto(a.tipo) + '</strong> en ' +
+              a.faltan.toLocaleString('es-MX') + ' km.') +
+        '</div>').join('');
+}
+window.renderAvisoServicio = renderAvisoServicio;
+
+loadDayData();
     updateMensualSummary();
 });
 
@@ -43,13 +84,14 @@ function loadDayData() {
             uber: 0,
             didi: 0,
             rappi: 0,
+            indriver: 0,
+            dostavista: 0,
+            borzo: 0,
             propinas: 0,
             horas: 0,
             minutos: 0,
             kmInicial: 0,
             kmFinal: 0,
-            gastosGasolina: 0,
-            gastosMantenimiento: 0,
             gastosOtros: 0
         });
         updateSummary({
@@ -73,9 +115,10 @@ function saveData() {
     const kmInicial = parseFloat(form.kmInicial.value) || 0;
     const kmFinal = parseFloat(form.kmFinal.value) || 0;
 
-    const camposNumericos = [form.ingresoFijo, form.uber, form.didi, form.rappi, form.propinas,
+    const camposNumericos = [form.ingresoFijo, form.uber, form.didi, form.rappi,
+        form.indriver, form.dostavista, form.borzo, form.propinas,
         form.horas, form.minutos, form.kmInicial, form.kmFinal,
-        form.gastosGasolina, form.gastosOtros];
+        form.gastosOtros];
     if (camposNumericos.some(campo => (parseFloat(campo.value) || 0) < 0)) {
         alert('Ningun campo puede ser negativo.');
         return;
@@ -91,18 +134,24 @@ function saveData() {
         return;
     }
 
+    // La gasolina diaria de registros anteriores a v22 se conserva al
+    // re-guardar ese dia: sigue contando en su mes y no se pierde.
+    const previo = leerGanancias().find(r => r.date === date);
     const data = {
         date: date,
         ingresoFijo: parseFloat(form.ingresoFijo.value) || 0,
         uber: parseFloat(form.uber.value) || 0,
         didi: parseFloat(form.didi.value) || 0,
         rappi: parseFloat(form.rappi.value) || 0,
+        indriver: parseFloat(form.indriver.value) || 0,
+        dostavista: parseFloat(form.dostavista.value) || 0,
+        borzo: parseFloat(form.borzo.value) || 0,
         propinas: parseFloat(form.propinas.value) || 0,
         horas: horas,
         minutos: minutos,
         kmInicial: kmInicial,
         kmFinal: kmFinal,
-        gastosGasolina: parseFloat(form.gastosGasolina.value) || 0,
+        gastosGasolina: (previo && previo.gastosGasolina) || 0,
         gastosOtros: parseFloat(form.gastosOtros.value) || 0
     };
 
@@ -121,6 +170,7 @@ function saveData() {
     loadHistory();
     updateMensualSummary();
     renderGraficaBarras();
+    renderAvisoServicio();
 }
 
 
@@ -188,14 +238,15 @@ function clearData() {
         ingresoFijo: 0,
         uber: 0,
         didi: 0,
-            rappi: 0,
+        rappi: 0,
+        indriver: 0,
+        dostavista: 0,
+        borzo: 0,
         propinas: 0,
         horas: 0,
         minutos: 0,
         kmInicial: 0,
         kmFinal: 0,
-        gastosGasolina: 0,
-        gastosMantenimiento: 0,
         gastosOtros: 0
     });
 
@@ -206,6 +257,7 @@ function clearData() {
     loadHistory();
     updateMensualSummary();
     renderGraficaBarras();
+    renderAvisoServicio();
 }
 
 function updateForm(data) {
@@ -216,12 +268,14 @@ function updateForm(data) {
     form.uber.value = data.uber;
     form.didi.value = data.didi;
     form.rappi.value = data.rappi;
+    form.indriver.value = data.indriver || '';
+    form.dostavista.value = data.dostavista || '';
+    form.borzo.value = data.borzo || '';
     form.propinas.value = data.propinas;
     form.horas.value = data.horas;
     form.minutos.value = data.minutos;
     form.kmInicial.value = data.kmInicial;
     form.kmFinal.value = data.kmFinal;
-    form.gastosGasolina.value = data.gastosGasolina;
     form.gastosOtros.value = data.gastosOtros;
 }
 
@@ -269,7 +323,10 @@ function calculateMensualData() {
     const gananciaMes = mesRegistros.reduce((acc, r) => acc + r.gananciaNeta, 0);
     const totalMantenimiento = totalMantenimientoMes(
         leerMantenimientos(), targetYear, targetMonth);
-    const gananciaNetaMes = gananciaMes - planDatos() - totalMantenimiento;
+    const totalGasolina = totalGasolinaMes(
+        leerCargasGasolina(), targetYear, targetMonth);
+    const gananciaNetaMes = gananciaMes - planDatos() -
+        totalMantenimiento - totalGasolina;
     const gananciaPorHoraMes = totalTiempo === 0 ? '-' : (gananciaNetaMes / totalTiempo);
     const gananciaPorKmMes = totalDistancia === 0 ? '-' : (gananciaNetaMes / totalDistancia);
 
@@ -277,7 +334,8 @@ function calculateMensualData() {
     return {
         nombreMes,
         totalIngresos,
-        totalGastos,
+        totalGastos: totalGastos + totalGasolina,
+        totalGasolina,
         totalDistancia,
         totalTiempo,
         gananciaMes,
@@ -326,6 +384,10 @@ function updateMensualSummary() {
             <div class="metric-item">
                 <span class="m-label">Mantenimiento</span>
                 <span class="m-val">-$${data.totalMantenimiento.toFixed(2)}</span>
+            </div>
+            <div class="metric-item">
+                <span class="m-label">Gasolina (cargas)</span>
+                <span class="m-val">-$${data.totalGasolina.toFixed(2)}</span>
             </div>
             <div class="metric-item">
                 <span class="m-label">Plan de Datos</span>
@@ -413,6 +475,7 @@ loadDayData();
 loadHistory();
 updateMensualSummary();
 renderGraficaBarras();
+renderAvisoServicio();
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
