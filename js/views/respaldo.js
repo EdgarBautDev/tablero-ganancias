@@ -2,7 +2,8 @@
 // mantenimientos y configuracion) en un archivo JSON.
 import {
     leerGanancias, guardarGanancias, leerMantenimientos,
-    guardarMantenimientos, leerConfiguracionCruda, guardarConfiguracion
+    guardarMantenimientos, leerCargasGasolina, guardarCargasGasolina,
+    leerConfiguracionCruda, guardarConfiguracion
 } from '../storage.js';
 import { calcularDia } from '../calculos.js';
 
@@ -21,7 +22,8 @@ import { calcularDia } from '../calculos.js';
 // día se vuelven a calcular desde los datos base, igual que en saveData().
 
 var CAMPOS_BASE = [
-    'ingresoFijo', 'uber', 'didi', 'rappi', 'propinas',
+    'ingresoFijo', 'uber', 'didi', 'rappi', 'indriver', 'dostavista',
+    'borzo', 'propinas',
     'horas', 'minutos', 'kmInicial', 'kmFinal',
     'gastosGasolina', 'gastosMantenimiento', 'gastosOtros'
 ];
@@ -80,9 +82,12 @@ function validarArchivo(contenido) {
     // Formato nuevo: { registros: [...], mantenimientos: [...] }.
     // Formato anterior: solo la lista de registros.
     var mantenimientos = [];
+    var cargasGasolina = [];
     var configuracion = null;
     if (datos && !Array.isArray(datos) && Array.isArray(datos.registros)) {
         mantenimientos = Array.isArray(datos.mantenimientos) ? datos.mantenimientos : [];
+        // Respaldos anteriores a v22 no traen cargas: quedan vacias.
+        cargasGasolina = Array.isArray(datos.cargasGasolina) ? datos.cargasGasolina : [];
         configuracion = datos.configuracion || null;
         datos = datos.registros;
     }
@@ -102,10 +107,64 @@ function validarArchivo(contenido) {
         fechasVistas[registro.date] = true;
         registros.push(registro);
     }
+    // Mantenimientos: se normalizan para que la marca (v22) y los
+    // textos siempre existan como texto, vengan de donde vengan.
+    var mantNormalizados = [];
+    for (var j = 0; j < mantenimientos.length; j++) {
+        var m = normalizarMantenimiento(mantenimientos[j]);
+        if (!m) {
+            return { error: 'El mantenimiento número ' + (j + 1) + ' del archivo no es válido. No se importó nada.' };
+        }
+        mantNormalizados.push(m);
+    }
+    var cargasNormalizadas = [];
+    for (var k = 0; k < cargasGasolina.length; k++) {
+        var c = normalizarCarga(cargasGasolina[k]);
+        if (!c) {
+            return { error: 'La carga de gasolina número ' + (k + 1) + ' del archivo no es válida. No se importó nada.' };
+        }
+        cargasNormalizadas.push(c);
+    }
     return {
         registros: registros,
-        mantenimientos: mantenimientos,
+        mantenimientos: mantNormalizados,
+        cargasGasolina: cargasNormalizadas,
         configuracion: configuracion
+    };
+}
+
+function numeroValido(valor) {
+    return typeof valor === 'number' && isFinite(valor) && valor >= 0;
+}
+
+function normalizarMantenimiento(m) {
+    if (!m || typeof m !== 'object' || !esFechaValida(m.fecha)) return null;
+    var numericos = ['km', 'costo', 'proximoKm', 'proximoMeses'];
+    for (var i = 0; i < numericos.length; i++) {
+        var valor = m[numericos[i]];
+        if (valor === undefined || valor === null) valor = 0;
+        if (!numeroValido(valor)) return null;
+        m[numericos[i]] = valor;
+    }
+    ['tipo', 'taller', 'marca', 'notas'].forEach(function (campo) {
+        m[campo] = typeof m[campo] === 'string' ? m[campo] : '';
+    });
+    if (typeof m.id !== 'number' || !isFinite(m.id)) return null;
+    return m;
+}
+
+function normalizarCarga(c) {
+    if (!c || typeof c !== 'object' || !esFechaValida(c.fecha)) return null;
+    if (typeof c.id !== 'number' || !isFinite(c.id)) return null;
+    if (!numeroValido(c.odometro) || !numeroValido(c.costo)) return null;
+    if (!numeroValido(c.litros) || c.litros <= 0) return null;
+    return {
+        id: c.id,
+        fecha: c.fecha,
+        odometro: c.odometro,
+        litros: c.litros,
+        costo: c.costo,
+        tanqueLleno: c.tanqueLleno === true
     };
 }
 
@@ -129,7 +188,9 @@ function mezclarRegistros(actuales, importados) {
 function exportarDatos() {
     var registros = leerGanancias();
     var mantenimientos = leerMantenimientos();
-    if (registros.length === 0 && mantenimientos.length === 0) {
+    var cargasGasolina = leerCargasGasolina();
+    if (registros.length === 0 && mantenimientos.length === 0 &&
+        cargasGasolina.length === 0) {
         alert('Todavía no hay registros guardados para exportar.');
         return;
     }
@@ -138,6 +199,7 @@ function exportarDatos() {
         {
             registros: registros,
             mantenimientos: mantenimientos,
+            cargasGasolina: cargasGasolina,
             configuracion: configuracion
         }, null, 2);
     var archivo = new Blob([contenido], { type: 'application/json' });
@@ -156,6 +218,14 @@ function refrescarPantalla() {
     if (typeof loadHistory === 'function') loadHistory();
     if (typeof updateMensualSummary === 'function') updateMensualSummary();
     if (typeof renderGraficaBarras === 'function') renderGraficaBarras();
+    if (typeof window !== 'undefined' &&
+        typeof window.renderAvisoServicio === 'function') {
+        window.renderAvisoServicio();
+    }
+    if (typeof window !== 'undefined' &&
+        typeof window.renderGasolina === 'function') {
+        window.renderGasolina();
+    }
 }
 
 function importarDatos(archivo) {
@@ -167,17 +237,21 @@ function importarDatos(archivo) {
             return;
         }
         if (resultado.registros.length === 0 &&
-            (!resultado.mantenimientos || resultado.mantenimientos.length === 0)) {
+            (!resultado.mantenimientos || resultado.mantenimientos.length === 0) &&
+            (!resultado.cargasGasolina || resultado.cargasGasolina.length === 0)) {
             alert('El archivo no trae ningún registro.');
             return;
         }
         var mezcla = mezclarRegistros(leerGanancias(), resultado.registros);
         var mantImportados = resultado.mantenimientos || [];
+        var cargasImportadas = resultado.cargasGasolina || [];
         var aviso = 'Se van a importar ' + resultado.registros.length + ' registro(s): ' +
             mezcla.nuevos + ' nuevo(s) y ' + mezcla.reemplazados +
             ' que reemplaza(n) una fecha que ya existe' +
             (mantImportados.length
-                ? ', y ' + mantImportados.length + ' mantenimiento(s)' : '') +
+                ? ', ' + mantImportados.length + ' mantenimiento(s)' : '') +
+            (cargasImportadas.length
+                ? ', ' + cargasImportadas.length + ' carga(s) de gasolina' : '') +
             '. ¿Seguimos?';
         if (!confirm(aviso)) return;
         guardarGanancias(mezcla.registros);
@@ -188,6 +262,14 @@ function importarDatos(archivo) {
             mantImportados.forEach(function (m) { porId[m.id] = m; });
             guardarMantenimientos(
                 Object.keys(porId).map(function (k) { return porId[k]; }));
+        }
+        if (cargasImportadas.length) {
+            var cargasActuales = leerCargasGasolina();
+            var porIdCarga = {};
+            cargasActuales.forEach(function (c) { porIdCarga[c.id] = c; });
+            cargasImportadas.forEach(function (c) { porIdCarga[c.id] = c; });
+            guardarCargasGasolina(
+                Object.keys(porIdCarga).map(function (k) { return porIdCarga[k]; }));
         }
         if (resultado.configuracion) {
             guardarConfiguracion(resultado.configuracion);
