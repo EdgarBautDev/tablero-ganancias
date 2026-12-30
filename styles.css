@@ -333,3 +333,18 @@ select option { color: #111111; }
     background: linear-gradient(180deg, #5cff96, var(--accent-2));
     box-shadow: 0 0 18px rgba(46,230,107,.35);
 }
+
+/* v22: apps nuevas, aviso de servicio */
+.badge-indriver { background: #7ac74f; color: #10240a; }
+.badge-dostavista { background: #5b5bd6; }
+.badge-borzo { background: #f2b705; color: #33270a; }
+.aviso-servicio {
+    border: 1px solid rgba(245, 179, 1, .55);
+    color: #ffd75e;
+    font-size: 15px;
+    margin-top: 16px;
+}
+.aviso-vencido {
+    border-color: rgba(255, 90, 90, .6);
+    color: #ff9a9a;
+}
