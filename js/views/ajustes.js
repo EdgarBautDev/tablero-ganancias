@@ -8,6 +8,8 @@ import { leerConfiguracion, guardarConfiguracion } from '../storage.js';
 function aplicar(cfg) {
     var visibilidad = {
         uber: cfg.apps.uber, didi: cfg.apps.didi, rappi: cfg.apps.rappi,
+        indriver: cfg.apps.indriver, dostavista: cfg.apps.dostavista,
+        borzo: cfg.apps.borzo,
         ingresoFijo: cfg.ingresoFijo, propinas: cfg.propinas
     };
     Object.keys(visibilidad).forEach(function (id) {
@@ -17,7 +19,11 @@ function aplicar(cfg) {
         }
     });
     var filaRappi = document.getElementById('filaRappi');
-    if (filaRappi) filaRappi.style.display = cfg.apps.rappi ? '' : 'none';
+    if (filaRappi) filaRappi.style.display =
+        (cfg.apps.rappi || cfg.apps.indriver) ? '' : 'none';
+    var filaAppsExtra = document.getElementById('filaAppsExtra');
+    if (filaAppsExtra) filaAppsExtra.style.display =
+        (cfg.apps.dostavista || cfg.apps.borzo) ? '' : 'none';
     if (typeof updateMensualSummary === 'function') updateMensualSummary();
 }
 
@@ -38,8 +44,11 @@ function crearVista() {
         interruptor('cfgUber', 'Uber', cfg.apps.uber) +
         interruptor('cfgDidi', 'Didi', cfg.apps.didi) +
         interruptor('cfgRappi', 'Rappi', cfg.apps.rappi) +
+        interruptor('cfgIndriver', 'Indriver', cfg.apps.indriver) +
+        interruptor('cfgDostavista', 'Dostavista', cfg.apps.dostavista) +
+        interruptor('cfgBorzo', 'Borzo', cfg.apps.borzo) +
         '<h3>Otros ingresos</h3>' +
-        interruptor('cfgIngresoFijo', 'Ingreso fijo', cfg.ingresoFijo) +
+        interruptor('cfgIngresoFijo', 'Otro ingreso', cfg.ingresoFijo) +
         interruptor('cfgPropinas', 'Propinas', cfg.propinas) +
         '</div></section>' +
         '<section class="section"><h2>Gastos fijos</h2>' +
@@ -57,7 +66,10 @@ function crearVista() {
             apps: {
                 uber: document.getElementById('cfgUber').checked,
                 didi: document.getElementById('cfgDidi').checked,
-                rappi: document.getElementById('cfgRappi').checked
+                rappi: document.getElementById('cfgRappi').checked,
+                indriver: document.getElementById('cfgIndriver').checked,
+                dostavista: document.getElementById('cfgDostavista').checked,
+                borzo: document.getElementById('cfgBorzo').checked
             },
             ingresoFijo: document.getElementById('cfgIngresoFijo').checked,
             propinas: document.getElementById('cfgPropinas').checked,
@@ -97,6 +109,9 @@ window.aplicarConfiguracionImportada = function () {
     poner('cfgUber', cfg.apps.uber);
     poner('cfgDidi', cfg.apps.didi);
     poner('cfgRappi', cfg.apps.rappi);
+    poner('cfgIndriver', cfg.apps.indriver);
+    poner('cfgDostavista', cfg.apps.dostavista);
+    poner('cfgBorzo', cfg.apps.borzo);
     poner('cfgIngresoFijo', cfg.ingresoFijo);
     poner('cfgPropinas', cfg.propinas);
     var plan = document.getElementById('cfgPlanDatos');
