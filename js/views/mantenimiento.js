@@ -50,8 +50,9 @@ function crearVista() {
         '</div><div class="form-row">' +
         campo('mantProximoMeses', 'O próximo en (meses)', 'number', 'placeholder="Ej. 3" inputmode="numeric" min="0"') +
         campo('mantTaller', 'Taller / quién lo hizo', 'text', 'placeholder="Opcional"') +
-        '</div><div class="form-row single-col">' +
-        campo('mantNotas', 'Notas (marca, repuesto, detalle)', 'text', 'placeholder="Opcional"') +
+        '</div><div class="form-row">' +
+        campo('mantMarca', 'Marca del repuesto', 'text', 'placeholder="Opcional"') +
+        campo('mantNotas', 'Notas', 'text', 'placeholder="Opcional"') +
         '</div>' +
         '<button type="submit" class="btn-primary">Guardar mantenimiento</button>' +
         '</form>' +
@@ -77,6 +78,7 @@ function guardarRegistro(evento) {
         proximoKm: Number(valor('mantProximoKm')) || 0,
         proximoMeses: Number(valor('mantProximoMeses')) || 0,
         taller: valor('mantTaller'),
+        marca: valor('mantMarca'),
         notas: valor('mantNotas')
     };
     if (registro.km < 0 || registro.costo < 0) {
@@ -90,6 +92,7 @@ function guardarRegistro(evento) {
     document.getElementById('mantFecha').value = fechaHoy();
     pintar();
     if (typeof updateMensualSummary === 'function') updateMensualSummary();
+    if (typeof window.renderAvisoServicio === 'function') window.renderAvisoServicio();
     alert('Mantenimiento guardado.');
 }
 
@@ -98,6 +101,7 @@ function borrar(id) {
     guardarMantenimientos(leerMantenimientos().filter(function (r) { return r.id !== id; }));
     pintar();
     if (typeof updateMensualSummary === 'function') updateMensualSummary();
+    if (typeof window.renderAvisoServicio === 'function') window.renderAvisoServicio();
 }
 
 function pintar() {
@@ -157,7 +161,8 @@ function pintar() {
             '<span class="historial-date">' + escapar(r.tipo) + '</span>' +
             '<span class="historial-sub">' + r.fecha.split('-').reverse().join('/') +
             ' · ' + r.km.toLocaleString('es-MX') + ' km' +
-            (r.taller ? ' · ' + escapar(r.taller) : '') + '</span></div>' +
+            (r.taller ? ' · ' + escapar(r.taller) : '') +
+            (r.marca ? ' · Marca: ' + escapar(r.marca) : '') + '</span></div>' +
             '<span class="historial-neta">' + dinero(r.costo) + '</span></div>' +
             (r.notas ? '<p class="respaldo-nota">' + escapar(r.notas) + '</p>' : '') +
             '<div class="historial-metrics">' + rendimiento + aviso +
