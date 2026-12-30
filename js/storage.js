@@ -3,6 +3,7 @@
 const CLAVES = {
     ganancias: 'ganancias',
     mantenimientos: 'mantenimientos',
+    cargasGasolina: 'cargasGasolina',
     configuracion: 'configuracion'
 };
 
@@ -35,6 +36,14 @@ export function guardarMantenimientos(lista) {
     escribir(CLAVES.mantenimientos, lista);
 }
 
+export function leerCargasGasolina() {
+    const datos = leer(CLAVES.cargasGasolina, []);
+    return Array.isArray(datos) ? datos : [];
+}
+export function guardarCargasGasolina(lista) {
+    escribir(CLAVES.cargasGasolina, lista);
+}
+
 export function leerConfiguracionCruda() {
     return leer(CLAVES.configuracion, null);
 }
@@ -43,7 +52,7 @@ export function guardarConfiguracion(cfg) {
 }
 
 const CONFIG_DEFECTO = {
-    apps: { uber: true, didi: true, rappi: false },
+    apps: { uber: true, didi: true, rappi: false, indriver: false, dostavista: false, borzo: false },
     ingresoFijo: true,
     propinas: true,
     planDatos: 369
